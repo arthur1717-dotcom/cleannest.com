@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanNest — Home Cleaning Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#0E4D45; --pine-deep:#093832;
+    --foam:#EFF7F3; --mint:#D8EEE4;
+    --lime:#D6F25F; --lime-deep:#B8D93A;
+    --ink:#12211E; --slate:#5B6E69; --white:#FFF;
+    --danger:#C24C3B;
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background:linear-gradient(160deg,#0B423B 0%,#0E4D45 55%,#14615A 100%);
+    color:var(--ink);min-height:100vh;display:flex;justify-content:center;
+  }
+  .phone{
+    width:100%;max-width:430px;min-height:100vh;background:var(--foam);
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 0 60px rgba(0,0,0,.35);
+  }
+  header{background:var(--pine);color:var(--white);padding:18px 20px 26px;position:relative;overflow:hidden}
+  header.slim{padding-bottom:18px}
+  header .bubbles{position:absolute;inset:0;pointer-events:none}
+  header .bubbles span{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);animation:float 7s ease-in-out infinite}
+  header .bubbles span:nth-child(1){width:70px;height:70px;top:-20px;right:30px}
+  header .bubbles span:nth-child(2){width:34px;height:34px;top:46px;right:110px;animation-delay:1.4s}
+  header .bubbles span:nth-child(3){width:20px;height:20px;top:18px;right:180px;animation-delay:2.6s}
+  header .bubbles span:nth-child(4){width:48px;height:48px;bottom:-14px;left:24px;animation-delay:.8s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media (prefers-reduced-motion:reduce){header .bubbles span{animation:none}}
+  .topbar{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;gap:8px}
+  .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:21px;letter-spacing:-.3px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .toggles{display:flex;gap:7px;align-items:center}
+  .toggle{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+  .toggle button{border:none;background:transparent;color:rgba(255,255,255,.75);font-family:inherit;font-weight:700;font-size:11px;padding:5px 9px;border-radius:999px;cursor:pointer;transition:.2s}
+  .toggle button.on{background:var(--lime);color:var(--pine-deep)}
+  .gear{border:none;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .greeting{position:relative;z-index:1;margin-top:22px}
+  .greeting h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;line-height:1.15;letter-spacing:-.4px}
+  .greeting h1 em{font-style:normal;color:var(--lime)}
+  .greeting p{margin-top:6px;font-size:13px;color:rgba(255,255,255,.72)}
+  main{flex:1;overflow-y:auto;padding-bottom:96px}
+  main.nopad{padding-bottom:24px}
+  .screen{display:none;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .section{padding:20px}
+  .section h2{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
+  .section .sub{font-size:12.5px;color:var(--slate);margin-bottom:16px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 20px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1.5px solid var(--mint);background:var(--white);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:12.5px;color:var(--slate);cursor:pointer;transition:.2s}
+  .chip.on{background:var(--pine);border-color:var(--pine);color:var(--white)}
+  .cards{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--white);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:flex-start;border:1.5px solid transparent;transition:.2s}
+  .card.picked{border-color:var(--pine);background:#F6FBF3}
+  .card .icon{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:25px}
+  .card .info{flex:1;min-width:0}
+  .card .info h3{font-size:14.5px;font-weight:800;letter-spacing:-.1px}
+  .card .info p{font-size:12px;color:var(--slate);margin-top:3px;line-height:1.45}
+  .card .meta{display:flex;gap:10px;margin-top:8px;font-size:11.5px;font-weight:700;color:var(--pine);flex-wrap:wrap}
+  .card .meta .dur{color:var(--slate);font-weight:600}
+  .card .add{border:none;flex:0 0 auto;align-self:center;width:34px;height:34px;border-radius:12px;cursor:pointer;background:var(--lime);color:var(--pine-deep);font-size:19px;font-weight:800;line-height:1;transition:.2s}
+  .card.picked .add{background:var(--pine);color:var(--white)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:var(--pine-deep)}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--mint);border-radius:14px;background:var(--white);padding:12px 14px;font-family:inherit;font-size:14px;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--pine);outline-offset:1px;border-color:var(--pine)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .summary{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .summary .line{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--mint);gap:10px}
+  .summary .line span:last-child{font-weight:700;white-space:nowrap}
+  .summary .total{display:flex;justify-content:space-between;padding-top:12px;font-weight:800;font-size:15.5px}
+  .summary .total span:last-child{color:var(--pine)}
+  .empty{text-align:center;padding:44px 24px;color:var(--slate);font-size:13.5px}
+  .empty .big{font-size:42px;margin-bottom:10px}
+  .btn{display:block;width:100%;border:none;cursor:pointer;background:var(--pine);color:var(--white);font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;padding:15px;border-radius:16px;transition:.2s;letter-spacing:.1px;text-align:center}
+  .btn:hover{background:var(--pine-deep)}
+  .btn.lime{background:var(--lime);color:var(--pine-deep)}
+  .btn.lime:hover{background:var(--lime-deep)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--mint);color:var(--slate);font-size:13.5px;padding:12px}
+  .btn.ghost:hover{border-color:var(--pine);color:var(--pine);background:transparent}
+  .btn.sm{width:auto;display:inline-block;padding:9px 14px;font-size:12.5px;border-radius:12px}
+  .btn.danger{background:#FBEDEA;color:var(--danger)}
+  .btn.danger:hover{background:#F5DBD5}
+  .confirm{text-align:center;padding:48px 28px}
+  .confirm .badge{width:86px;height:86px;margin:0 auto 20px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:40px;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .confirm h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;margin-bottom:8px}
+  .confirm p{font-size:13.5px;color:var(--slate);line-height:1.6;margin-bottom:6px}
+  .confirm .code{display:inline-block;margin:14px 0 22px;background:var(--white);border:1.5px dashed var(--pine);border-radius:12px;padding:10px 18px;font-weight:800;font-size:15px;color:var(--pine);letter-spacing:1.5px}
+  nav{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-top:1.5px solid var(--mint);display:flex;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+  nav button{flex:1;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--slate);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;transition:.15s;position:relative}
+  nav button .nicon{font-size:21px}
+  nav button.on{color:var(--pine)}
+  nav .count{position:absolute;top:0;right:calc(50% - 22px);background:var(--lime);color:var(--pine-deep);font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .about-card{background:var(--white);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+  .about-card h3{font-size:14.5px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .about-card p{font-size:12.5px;color:var(--slate);line-height:1.6}
+  .steps{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .step{display:flex;gap:12px;align-items:flex-start;font-size:12.5px;color:var(--slate);line-height:1.5}
+  .step b{color:var(--ink)}
+  .step .n{flex:0 0 26px;width:26px;height:26px;border-radius:9px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--pine)}
+  /* ---------- ADMIN ---------- */
+  .admin-badge{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--pine-deep);font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.5px;text-transform:uppercase}
+  .pin-wrap{text-align:center;padding:56px 32px}
+  .pin-wrap .lock{font-size:44px;margin-bottom:14px}
+  .pin-wrap h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;margin-bottom:6px}
+  .pin-wrap p{font-size:12.5px;color:var(--slate);margin-bottom:22px}
+  .pin-input{width:180px;margin:0 auto 8px;display:block;text-align:center;font-size:24px;letter-spacing:10px;font-weight:800;border:1.5px solid var(--mint);border-radius:14px;background:var(--white);padding:12px;color:var(--ink)}
+  .pin-input:focus{outline:2px solid var(--pine)}
+  .pin-err{color:var(--danger);font-size:12px;font-weight:700;min-height:18px;margin-bottom:12px}
+  .adm-row{background:var(--white);border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:9px}
+  .adm-row .icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .adm-row .nm{flex:1;min-width:0}
+  .adm-row .nm b{display:block;font-size:13px}
+  .adm-row .nm span{font-size:11px;color:var(--slate)}
+  .adm-row .pr{font-size:12.5px;font-weight:800;color:var(--pine);white-space:nowrap;text-align:right}
+  .adm-row .pr small{display:block;font-weight:600;color:var(--slate);font-size:10px}
+  .adm-actions{display:flex;gap:6px}
+  .icon-btn{border:none;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:14px;background:var(--mint);color:var(--pine)}
+  .icon-btn.del{background:#FBEDEA;color:var(--danger)}
+  .adm-tools{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .settings-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+  .settings-card h3{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .toast{
+    position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);
+    background:var(--pine-deep);color:#fff;font-size:12.5px;font-weight:700;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .note{font-size:11.5px;color:var(--slate);line-height:1.5;background:var(--mint);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <header id="hdr">
+    <div class="bubbles"><span></span><span></span><span></span><span></span></div>
+    <div class="topbar">
+      <div class="brand"><span>🫧</span>CleanNest <span class="admin-badge" id="admBadge" style="display:none">⚙ Admin</span></div>
+      <div class="toggles">
+        <div class="toggle" id="langToggle">
+          <button data-lang="en" class="on">EN</button>
+          <button data-lang="id">ID</button>
+        </div>
+        <div class="toggle" id="curToggle">
+          <button data-cur="USD" class="on">$</button>
+          <button data-cur="IDR">Rp</button>
+        </div>
+        <button class="gear" id="gearBtn" title="Admin" onclick="openAdmin()">⚙️</button>
+      </div>
+    </div>
+    <div class="greeting" id="hero">
+      <h1 id="heroTitle"></h1>
+      <p id="heroSub"></p>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ CUSTOMER ============ -->
+    <div class="screen active" id="scr-home">
+      <div class="chips" id="chips"></div>
+      <div class="section">
+        <h2 id="listTitle"></h2>
+        <p class="sub" id="listSub"></p>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="scr-book">
+      <div class="section">
+        <h2 id="bookTitle"></h2>
+        <p class="sub" id="bookSub"></p>
+        <div id="bookBody"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="scr-done">
+      <div class="confirm">
+        <div class="badge">✅</div>
+        <h2 id="doneTitle"></h2>
+        <p id="doneMsg"></p>
+        <div class="code" id="doneCode"></div>
+        <button class="btn lime" id="doneBtn" onclick="resetApp()"></button>
+      </div>
+    </div>
+
+    <div class="screen" id="scr-about">
+      <div class="section" id="aboutBody"></div>
+    </div>
+
+    <!-- ============ ADMIN ============ -->
+    <div class="screen" id="scr-pin">
+      <div class="pin-wrap">
+        <div class="lock">🔐</div>
+        <h2 id="pinTitle"></h2>
+        <p id="pinSub"></p>
+        <input class="pin-input" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+        <div class="pin-err" id="pinErr"></div>
+        <button class="btn" style="max-width:220px;margin:0 auto 10px" onclick="tryPin()" id="pinBtn"></button>
+        <button class="btn ghost" style="max-width:220px;margin:0 auto" onclick="closeAdmin()" id="pinBack"></button>
+      </div>
+    </div>
+
+    <div class="screen" id="scr-admin">
+      <div class="section" id="adminBody"></div>
+    </div>
+
+    <div class="screen" id="scr-edit">
+      <div class="section" id="editBody"></div>
+    </div>
+  </main>
+
+  <nav id="navBar">
+    <button id="nav-home" class="on" onclick="go('home')"><span class="nicon">🧽</span><span class="nlabel" data-k="navServices"></span></button>
+    <button id="nav-book" onclick="go('book')"><span class="count" id="cartCount" style="display:none">0</span><span class="nicon">🗓️</span><span class="nlabel" data-k="navBooking"></span></button>
+    <button id="nav-about" onclick="go('about')"><span class="nicon">💚</span><span class="nlabel" data-k="navAbout"></span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= DEFAULT DATA ================= */
+const DEFAULT_CONFIG = {
+  rate: 16000,          // 1 USD in IDR
+  feeUsd: 2,            // service fee
+  pin: '1234',
+  services: [
+    {key:'reg',   cat:'house',   icon:'🏠', usd:25,  hrs:'2–3',
+     tr:{en:['Regular House Cleaning','Sweeping, mopping, dusting & tidying for all rooms'],
+         id:['Pembersihan Rumah Rutin','Menyapu, mengepel, membersihkan debu & merapikan semua ruangan']}},
+    {key:'deep',  cat:'deep',    icon:'🧼', usd:55,  hrs:'4–6',
+     tr:{en:['Deep Cleaning','Intensive top-to-bottom clean, including hard-to-reach areas'],
+         id:['Deep Cleaning','Pembersihan menyeluruh dari atas ke bawah, termasuk area tersembunyi']}},
+    {key:'garage',cat:'outdoor', icon:'🚗', usd:35,  hrs:'2–4',
+     tr:{en:['Garage Cleaning','Declutter, sweep, degrease floors & organize your garage'],
+         id:['Pembersihan Garasi','Merapikan, menyapu, membersihkan noda oli & menata garasi']}},
+    {key:'bath',  cat:'house',   icon:'🚿', usd:18,  hrs:'1–2',
+     tr:{en:['Bathroom Cleaning','Scrub tiles, toilet, shower & remove limescale and mold'],
+         id:['Pembersihan Kamar Mandi','Sikat keramik, toilet, shower & hilangkan kerak dan jamur']}},
+    {key:'kitchen',cat:'house',  icon:'🍳', usd:22,  hrs:'1.5–2',
+     tr:{en:['Kitchen Cleaning','Degrease stove & hood, clean cabinets, sink and counters'],
+         id:['Pembersihan Dapur','Bersihkan lemak kompor & penghisap asap, kabinet, wastafel dan meja']}},
+    {key:'window',cat:'house',   icon:'🪟', usd:15,  hrs:'1–2',
+     tr:{en:['Window & Glass Cleaning','Streak-free windows, mirrors and glass doors, in & out'],
+         id:['Pembersihan Jendela & Kaca','Jendela, cermin & pintu kaca bening tanpa noda, dalam & luar']}},
+    {key:'sofa',  cat:'special', icon:'🛋️', usd:28,  hrs:'1.5–2',
+     tr:{en:['Sofa & Upholstery','Vacuum + shampoo treatment for sofas, mattresses & chairs'],
+         id:['Sofa & Kasur','Vakum + cuci shampo untuk sofa, kasur & kursi']}},
+    {key:'carpet',cat:'special', icon:'🧶', usd:20,  hrs:'1–1.5',
+     tr:{en:['Carpet Cleaning','Deep vacuum and wash to lift stains, dust mites & odors'],
+         id:['Cuci Karpet','Vakum & cuci mendalam untuk mengangkat noda, tungau & bau']}},
+    {key:'yard',  cat:'outdoor', icon:'🌿', usd:30,  hrs:'2–3',
+     tr:{en:['Garden & Yard Care','Sweep leaves, trim plants, clean terrace and drains'],
+         id:['Perawatan Taman & Halaman','Sapu daun, pangkas tanaman, bersihkan teras dan selokan']}},
+    {key:'reno',  cat:'deep',    icon:'🏗️', usd:65,  hrs:'5–8',
+     tr:{en:['Post-Renovation Cleaning','Remove construction dust, paint spots & debris safely'],
+         id:['Pembersihan Pasca-Renovasi','Bersihkan debu bangunan, bercak cat & sisa material dengan aman']}},
+    {key:'aircon',cat:'special', icon:'❄️', usd:12,  hrs:'0.5–1',
+     tr:{en:['AC Cleaning (per unit)','Filter wash & coil cleaning for fresher, cooler air'],
+         id:['Cuci AC (per unit)','Cuci filter & evaporator agar udara lebih segar dan dingin']}},
+    {key:'move',  cat:'deep',    icon:'📦', usd:70,  hrs:'5–8',
+     tr:{en:['Move In / Move Out Clean','Full empty-home clean so you can hand over or settle in'],
+         id:['Pembersihan Pindah Rumah','Pembersihan total rumah kosong untuk serah terima atau pindahan']}},
+  ]
+};
+
+/* ================= TRANSLATIONS ================= */
+const T = {
+  en:{
+    heroTitle:'A <em>sparkling</em> home, one tap away',
+    heroSub:'Trusted cleaners for your house, garage & everything in between',
+    navServices:'Services', navBooking:'Booking', navAbout:'About',
+    listTitle:'Choose your services', listSub:'Tap + to add a service to your booking',
+    bookTitle:'Your booking', bookSub:'Review your services and schedule a visit',
+    catAll:'All', catHouse:'House', catDeep:'Deep Clean', catOutdoor:'Outdoor', catSpecial:'Special',
+    perVisit:'/ visit', hours:'hrs',
+    emptyCart:'No services selected yet.<br>Head to Services and tap + to build your booking.',
+    goServices:'Browse services',
+    formName:'Full name', formPhone:'Phone / WhatsApp', formAddress:'Address',
+    formDate:'Date', formTime:'Time', formNotes:'Notes for the cleaner (optional)',
+    notesPh:'e.g. we have a cat, please use the side gate…',
+    subtotal:'Subtotal', fee:'Service fee', total:'Total',
+    confirmBtn:'Confirm booking',
+    fillWarn:'Please fill in your name, phone, address and date.',
+    doneTitle:'Booking confirmed! 🎉',
+    doneMsg:'Thank you, {name}! Our team will contact you on WhatsApp to confirm the schedule for {date}.',
+    doneBtn:'Book another cleaning', yourCode:'Booking code',
+    /* admin */
+    pinTitle:'Admin Panel', pinSub:'Enter your 4-digit PIN to manage services and prices. (Default PIN: 1234)',
+    pinBtn:'Unlock', pinBack:'Back to app', pinWrong:'Wrong PIN, try again.',
+    admTitle:'Manage services', admSub:'Edit prices, add new services, or change app settings',
+    admAdd:'+ Add service', admExit:'Exit admin', admReset:'Restore defaults',
+    admSettings:'App settings', admRate:'Exchange rate (Rp per $1)', admFee:'Service fee (USD)', admPin:'Admin PIN (4 digits)',
+    admSaveSettings:'Save settings', settingsSaved:'Settings saved ✓',
+    resetConfirm:'Restore all default services and settings? Your changes will be lost.',
+    deleteConfirm:'Delete "{name}"? This cannot be undone.',
+    edit:'Edit', del:'Delete',
+    editTitleNew:'Add a service', editTitleEdit:'Edit service',
+    fIcon:'Icon (emoji)', fCat:'Category', fPrice:'Price (USD)', fPriceIdr:'≈ price in Rupiah', fHrs:'Duration (e.g. 2–3)',
+    fNameEn:'Name — English', fDescEn:'Description — English',
+    fNameId:'Name — Indonesian', fDescId:'Description — Indonesian',
+    fSave:'Save service', fCancel:'Cancel',
+    needFields:'Please fill in the icon, price, and both names.',
+    saved:'Service saved ✓', deleted:'Service deleted ✓', restored:'Defaults restored ✓',
+    storageWarn:'Note: persistent saving is unavailable here, so changes will last for this session only.',
+    aboutHtml:`
+      <div class="about-card"><h3>🫧 About CleanNest</h3>
+      <p>CleanNest connects you with vetted, insured professional cleaners for every corner of your home — from the living room to the garage, the garden to post-renovation dust. Available in English & Bahasa Indonesia, with prices in USD or Rupiah.</p></div>
+      <div class="about-card"><h3>🧭 How it works</h3>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><span><b>Pick your services.</b> Mix and match anything — house cleaning, garage, sofa, windows and more.</span></div>
+        <div class="step"><span class="n">2</span><span><b>Schedule a visit.</b> Choose a date and time that suits you and tell us where to come.</span></div>
+        <div class="step"><span class="n">3</span><span><b>Relax.</b> Our cleaner arrives with all equipment and supplies. Pay after the job is done.</span></div>
+      </div></div>
+      <div class="about-card"><h3>🛡️ Our promise</h3>
+      <p>Background-checked cleaners · eco-friendly supplies on request · 100% re-clean guarantee if you're not happy within 24 hours.</p></div>`
+  },
+  id:{
+    heroTitle:'Rumah <em>kinclong</em>, cukup sekali klik',
+    heroSub:'Petugas kebersihan terpercaya untuk rumah, garasi & semuanya',
+    navServices:'Layanan', navBooking:'Pesanan', navAbout:'Tentang',
+    listTitle:'Pilih layanan Anda', listSub:'Ketuk + untuk menambahkan layanan ke pesanan',
+    bookTitle:'Pesanan Anda', bookSub:'Periksa layanan dan atur jadwal kunjungan',
+    catAll:'Semua', catHouse:'Rumah', catDeep:'Deep Clean', catOutdoor:'Luar Rumah', catSpecial:'Khusus',
+    perVisit:'/ kunjungan', hours:'jam',
+    emptyCart:'Belum ada layanan dipilih.<br>Buka menu Layanan dan ketuk + untuk mulai memesan.',
+    goServices:'Lihat layanan',
+    formName:'Nama lengkap', formPhone:'Telepon / WhatsApp', formAddress:'Alamat',
+    formDate:'Tanggal', formTime:'Jam', formNotes:'Catatan untuk petugas (opsional)',
+    notesPh:'mis. ada kucing di rumah, lewat pintu samping…',
+    subtotal:'Subtotal', fee:'Biaya layanan', total:'Total',
+    confirmBtn:'Konfirmasi pesanan',
+    fillWarn:'Mohon isi nama, telepon, alamat, dan tanggal.',
+    doneTitle:'Pesanan dikonfirmasi! 🎉',
+    doneMsg:'Terima kasih, {name}! Tim kami akan menghubungi Anda via WhatsApp untuk konfirmasi jadwal tanggal {date}.',
+    doneBtn:'Pesan pembersihan lagi', yourCode:'Kode pesanan',
+    /* admin */
+    pinTitle:'Panel Admin', pinSub:'Masukkan PIN 4 digit untuk mengelola layanan dan harga. (PIN awal: 1234)',
+    pinBtn:'Buka', pinBack:'Kembali ke aplikasi', pinWrong:'PIN salah, coba lagi.',
+    admTitle:'Kelola layanan', admSub:'Ubah harga, tambah layanan baru, atau atur pengaturan aplikasi',
+    admAdd:'+ Tambah layanan', admExit:'Keluar admin', admReset:'Kembalikan bawaan',
+    admSettings:'Pengaturan aplikasi', admRate:'Kurs (Rp per $1)', admFee:'Biaya layanan (USD)', admPin:'PIN Admin (4 digit)',
+    admSaveSettings:'Simpan pengaturan', settingsSaved:'Pengaturan disimpan ✓',
+    resetConfirm:'Kembalikan semua layanan & pengaturan bawaan? Perubahan Anda akan hilang.',
+    deleteConfirm:'Hapus "{name}"? Tindakan ini tidak bisa dibatalkan.',
+    edit:'Ubah', del:'Hapus',
+    editTitleNew:'Tambah layanan', editTitleEdit:'Ubah layanan',
+    fIcon:'Ikon (emoji)', fCat:'Kategori', fPrice:'Harga (USD)', fPriceIdr:'≈ harga dalam Rupiah', fHrs:'Durasi (mis. 2–3)',
+    fNameEn:'Nama — Inggris', fDescEn:'Deskripsi — Inggris',
+    fNameId:'Nama — Indonesia', fDescId:'Deskripsi — Indonesia',
+    fSave:'Simpan layanan', fCancel:'Batal',
+    needFields:'Mohon isi ikon, harga, dan kedua nama layanan.',
+    saved:'Layanan disimpan ✓', deleted:'Layanan dihapus ✓', restored:'Bawaan dikembalikan ✓',
+    storageWarn:'Catatan: penyimpanan permanen tidak tersedia di sini, jadi perubahan hanya berlaku untuk sesi ini.',
+    aboutHtml:`
+      <div class="about-card"><h3>🫧 Tentang CleanNest</h3>
+      <p>CleanNest menghubungkan Anda dengan petugas kebersihan profesional yang terverifikasi dan terasuransi untuk setiap sudut rumah — dari ruang tamu hingga garasi, taman hingga debu pasca-renovasi. Tersedia dalam Bahasa Indonesia & Inggris, dengan harga Rupiah atau Dolar.</p></div>
+      <div class="about-card"><h3>🧭 Cara kerja</h3>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><span><b>Pilih layanan.</b> Bebas dikombinasikan — pembersihan rumah, garasi, sofa, jendela, dan lainnya.</span></div>
+        <div class="step"><span class="n">2</span><span><b>Atur jadwal.</b> Pilih tanggal dan jam yang cocok, lalu beri tahu alamat Anda.</span></div>
+        <div class="step"><span class="n">3</span><span><b>Santai saja.</b> Petugas datang lengkap dengan peralatan. Bayar setelah pekerjaan selesai.</span></div>
+      </div></div>
+      <div class="about-card"><h3>🛡️ Janji kami</h3>
+      <p>Petugas lolos pemeriksaan latar belakang · bahan ramah lingkungan sesuai permintaan · garansi pembersihan ulang 100% dalam 24 jam jika Anda tidak puas.</p></div>`
+  }
+};
+
+const CATS = ['all','house','deep','outdoor','special'];
+
+/* ================= STATE & STORAGE ================= */
+let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+let lang='en', cur='USD', cat='all';
+let cart=new Set();
+let form={name:'',phone:'',address:'',date:'',time:'09:00',notes:''};
+let adminUnlocked=false, editingKey=null, storageOk=false;
+
+const STORE_KEY='cleannest-config';
+async function loadConfig(){
+  try{
+    if(window.storage){
+      const r=await window.storage.get(STORE_KEY);
+      if(r&&r.value){ config={...JSON.parse(JSON.stringify(DEFAULT_CONFIG)),...JSON.parse(r.value)}; }
+      storageOk=true;
+    }
+  }catch(e){ storageOk = !!window.storage; }
+  renderAll();
+}
+async function saveConfig(){
+  try{
+    if(window.storage){ await window.storage.set(STORE_KEY,JSON.stringify(config)); storageOk=true; }
+  }catch(e){ storageOk=false; }
+}
+
+/* ================= HELPERS ================= */
+const t=k=>T[lang][k];
+function money(usd){
+  if(cur==='USD') return '$'+Number(usd).toLocaleString('en-US',{maximumFractionDigits:2});
+  return 'Rp '+Math.round(usd*config.rate).toLocaleString('id-ID');
+}
+function catLabel(c){
+  return {all:t('catAll'),house:t('catHouse'),deep:t('catDeep'),outdoor:t('catOutdoor'),special:t('catSpecial')}[c];
+}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function svcName(s){ return (s.tr[lang]&&s.tr[lang][0]) || s.tr.en[0]; }
+function svcDesc(s){ return (s.tr[lang]&&s.tr[lang][1]) || s.tr.en[1]; }
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ================= CUSTOMER RENDER ================= */
+function renderHeader(){
+  document.getElementById('heroTitle').innerHTML=t('heroTitle');
+  document.getElementById('heroSub').textContent=t('heroSub');
+  document.querySelectorAll('.nlabel').forEach(el=>el.textContent=t(el.dataset.k));
+}
+function renderChips(){
+  document.getElementById('chips').innerHTML=CATS.map(c=>
+    `<button class="chip ${c===cat?'on':''}" onclick="setCat('${c}')">${catLabel(c)}</button>`).join('');
+}
+function renderCards(){
+  document.getElementById('listTitle').textContent=t('listTitle');
+  document.getElementById('listSub').textContent=t('listSub');
+  const list=config.services.filter(s=>cat==='all'||s.cat===cat);
+  document.getElementById('cards').innerHTML=list.map(s=>{
+    const picked=cart.has(s.key);
+    return `<div class="card ${picked?'picked':''}">
+      <div class="icon">${s.icon}</div>
+      <div class="info">
+        <h3>${esc(svcName(s))}</h3><p>${esc(svcDesc(s))}</p>
+        <div class="meta"><span>${money(s.usd)} ${t('perVisit')}</span><span class="dur">⏱ ${esc(s.hrs)} ${t('hours')}</span></div>
+      </div>
+      <button class="add" onclick="toggleSvc('${s.key}')">${picked?'✓':'+'}</button>
+    </div>`;
+  }).join('');
+}
+function renderBooking(){
+  document.getElementById('bookTitle').textContent=t('bookTitle');
+  document.getElementById('bookSub').textContent=t('bookSub');
+  const body=document.getElementById('bookBody');
+  cart.forEach(k=>{ if(!config.services.find(s=>s.key===k)) cart.delete(k); });
+  if(cart.size===0){
+    body.innerHTML=`<div class="empty"><div class="big">🧺</div>${t('emptyCart')}<br><br>
+      <button class="btn" onclick="go('home')">${t('goServices')}</button></div>`;
+    renderCount();return;
+  }
+  const items=[...cart].map(k=>config.services.find(s=>s.key===k));
+  const sub=items.reduce((a,s)=>a+Number(s.usd),0);
+  body.innerHTML=`
+    <div class="summary">
+      ${items.map(s=>`<div class="line"><span>${s.icon} ${esc(svcName(s))}</span><span>${money(s.usd)}</span></div>`).join('')}
+      <div class="line"><span>${t('subtotal')}</span><span>${money(sub)}</span></div>
+      <div class="line"><span>${t('fee')}</span><span>${money(config.feeUsd)}</span></div>
+      <div class="total"><span>${t('total')}</span><span>${money(sub+Number(config.feeUsd))}</span></div>
+    </div>
+    <div class="field"><label>${t('formName')}</label><input value="${esc(form.name)}" oninput="form.name=this.value"></div>
+    <div class="field"><label>${t('formPhone')}</label><input inputmode="tel" value="${esc(form.phone)}" oninput="form.phone=this.value" placeholder="+62 812 …"></div>
+    <div class="field"><label>${t('formAddress')}</label><input value="${esc(form.address)}" oninput="form.address=this.value"></div>
+    <div class="row2">
+      <div class="field"><label>${t('formDate')}</label><input type="date" value="${form.date}" oninput="form.date=this.value"></div>
+      <div class="field"><label>${t('formTime')}</label><input type="time" value="${form.time}" oninput="form.time=this.value"></div>
+    </div>
+    <div class="field"><label>${t('formNotes')}</label><textarea rows="2" placeholder="${esc(t('notesPh'))}" oninput="form.notes=this.value">${esc(form.notes)}</textarea></div>
+    <button class="btn lime" onclick="confirmBooking()">${t('confirmBtn')} · ${money(sub+Number(config.feeUsd))}</button>`;
+  renderCount();
+}
+function renderAbout(){ document.getElementById('aboutBody').innerHTML=t('aboutHtml'); }
+function renderCount(){
+  const el=document.getElementById('cartCount');
+  el.style.display=cart.size?'flex':'none'; el.textContent=cart.size;
+}
+function renderAll(){
+  renderHeader();renderChips();renderCards();renderBooking();renderAbout();renderCount();
+  if(adminUnlocked) renderAdmin();
+  renderPinTexts();
+}
+
+/* ================= CUSTOMER ACTIONS ================= */
+function setCat(c){cat=c;renderChips();renderCards();}
+function toggleSvc(k){cart.has(k)?cart.delete(k):cart.add(k);renderCards();renderBooking();}
+function go(scr){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('scr-'+scr).classList.add('active');
+  ['home','book','about'].forEach(n=>{
+    document.getElementById('nav-'+n).classList.toggle('on',n===scr);
+  });
+  const inAdmin=['pin','admin','edit'].includes(scr);
+  document.getElementById('navBar').style.display=inAdmin?'none':'flex';
+  document.getElementById('hero').style.display=inAdmin?'none':'block';
+  document.getElementById('hdr').classList.toggle('slim',inAdmin);
+  document.getElementById('admBadge').style.display=(inAdmin&&adminUnlocked)?'inline-flex':'none';
+  document.getElementById('main').classList.toggle('nopad',inAdmin);
+  document.getElementById('main').scrollTop=0;
+}
+function confirmBooking(){
+  if(!form.name||!form.phone||!form.address||!form.date){alert(t('fillWarn'));return;}
+  const code='CN-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  const dateStr=new Date(form.date+'T00:00').toLocaleDateString(lang==='id'?'id-ID':'en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('doneTitle').textContent=t('doneTitle');
+  document.getElementById('doneMsg').textContent=t('doneMsg').replace('{name}',form.name).replace('{date}',dateStr+' '+form.time);
+  document.getElementById('doneCode').textContent=t('yourCode')+': '+code;
+  document.getElementById('doneBtn').textContent=t('doneBtn');
+  cart.clear();renderCount();
+  go('done');
+}
+function resetApp(){
+  form={name:'',phone:'',address:'',date:'',time:'09:00',notes:''};
+  renderBooking();renderCards();go('home');
+}
+
+/* ================= ADMIN ================= */
+function renderPinTexts(){
+  document.getElementById('pinTitle').textContent=t('pinTitle');
+  document.getElementById('pinSub').textContent=t('pinSub');
+  document.getElementById('pinBtn').textContent=t('pinBtn');
+  document.getElementById('pinBack').textContent=t('pinBack');
+}
+function openAdmin(){
+  if(adminUnlocked){renderAdmin();go('admin');return;}
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinErr').textContent='';
+  go('pin');
+  setTimeout(()=>document.getElementById('pinInput').focus(),100);
+}
+function closeAdmin(){adminUnlocked=false;go('home');}
+function tryPin(){
+  const v=document.getElementById('pinInput').value.trim();
+  if(v===config.pin){adminUnlocked=true;renderAdmin();go('admin');}
+  else{document.getElementById('pinErr').textContent=t('pinWrong');}
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('scr-pin').classList.contains('active')) tryPin();
+});
+
+function renderAdmin(){
+  const rows=config.services.map(s=>`
+    <div class="adm-row">
+      <div class="icon">${s.icon}</div>
+      <div class="nm"><b>${esc(svcName(s))}</b><span>${catLabel(s.cat)} · ⏱ ${esc(s.hrs)} ${t('hours')}</span></div>
+      <div class="pr">$${Number(s.usd).toLocaleString('en-US')}<small>Rp ${Math.round(s.usd*config.rate).toLocaleString('id-ID')}</small></div>
+      <div class="adm-actions">
+        <button class="icon-btn" title="${t('edit')}" onclick="openEditor('${s.key}')">✏️</button>
+        <button class="icon-btn del" title="${t('del')}" onclick="deleteService('${s.key}')">🗑</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('adminBody').innerHTML=`
+    <h2>${t('admTitle')}</h2><p class="sub">${t('admSub')}</p>
+    ${storageOk?'':`<div class="note">⚠️ ${t('storageWarn')}</div>`}
+    <div class="adm-tools">
+      <button class="btn lime sm" onclick="openEditor(null)">${t('admAdd')}</button>
+      <button class="btn ghost sm" onclick="restoreDefaults()">${t('admReset')}</button>
+      <button class="btn ghost sm" onclick="closeAdmin()">${t('admExit')}</button>
+    </div>
+    <div class="settings-card">
+      <h3>⚙️ ${t('admSettings')}</h3>
+      <div class="row3">
+        <div class="field"><label>${t('admRate')}</label><input id="set-rate" type="number" min="1" value="${config.rate}"></div>
+        <div class="field"><label>${t('admFee')}</label><input id="set-fee" type="number" min="0" step="0.5" value="${config.feeUsd}"></div>
+        <div class="field"><label>${t('admPin')}</label><input id="set-pin" maxlength="4" inputmode="numeric" value="${esc(config.pin)}"></div>
+      </div>
+      <button class="btn sm" onclick="saveSettings()">${t('admSaveSettings')}</button>
+    </div>
+    ${rows}`;
+}
+async function saveSettings(){
+  const rate=Number(document.getElementById('set-rate').value)||config.rate;
+  const fee=Number(document.getElementById('set-fee').value);
+  const pin=document.getElementById('set-pin').value.trim();
+  config.rate=rate>0?rate:config.rate;
+  config.feeUsd=isNaN(fee)||fee<0?config.feeUsd:fee;
+  if(/^\d{4}$/.test(pin)) config.pin=pin;
+  await saveConfig();
+  renderAll();renderAdmin();showToast(t('settingsSaved'));
+}
+async function deleteService(key){
+  const s=config.services.find(x=>x.key===key);
+  if(!s)return;
+  if(!confirm(t('deleteConfirm').replace('{name}',svcName(s))))return;
+  config.services=config.services.filter(x=>x.key!==key);
+  cart.delete(key);
+  await saveConfig();
+  renderAll();renderAdmin();showToast(t('deleted'));
+}
+async function restoreDefaults(){
+  if(!confirm(t('resetConfirm')))return;
+  config=JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  cart.clear();
+  await saveConfig();
+  renderAll();renderAdmin();showToast(t('restored'));
+}
+
+/* ---------- service editor ---------- */
+function openEditor(key){
+  editingKey=key;
+  const s=key?config.services.find(x=>x.key===key):null;
+  const catOpts=['house','deep','outdoor','special'].map(c=>
+    `<option value="${c}" ${s&&s.cat===c?'selected':''}>${catLabel(c)}</option>`).join('');
+  document.getElementById('editBody').innerHTML=`
+    <h2>${key?t('editTitleEdit'):t('editTitleNew')}</h2>
+    <p class="sub">${t('admSub')}</p>
+    <div class="row3">
+      <div class="field"><label>${t('fIcon')}</label><input id="e-icon" maxlength="4" value="${s?esc(s.icon):'🧹'}"></div>
+      <div class="field"><label>${t('fPrice')}</label><input id="e-usd" type="number" min="0" step="0.5" value="${s?s.usd:''}" oninput="updIdr()"></div>
+      <div class="field"><label>${t('fHrs')}</label><input id="e-hrs" value="${s?esc(s.hrs):'1–2'}"></div>
+    </div>
+    <div class="field"><label>${t('fPriceIdr')}</label><input id="e-idr" disabled value=""></div>
+    <div class="field"><label>${t('fCat')}</label><select id="e-cat">${catOpts}</select></div>
+    <div class="field"><label>${t('fNameEn')}</label><input id="e-nen" value="${s?esc(s.tr.en[0]):''}"></div>
+    <div class="field"><label>${t('fDescEn')}</label><textarea id="e-den" rows="2">${s?esc(s.tr.en[1]):''}</textarea></div>
+    <div class="field"><label>${t('fNameId')}</label><input id="e-nid" value="${s?esc(s.tr.id[0]):''}"></div>
+    <div class="field"><label>${t('fDescId')}</label><textarea id="e-did" rows="2">${s?esc(s.tr.id[1]):''}</textarea></div>
+    <button class="btn lime" onclick="saveService()">${t('fSave')}</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" onclick="go('admin')">${t('fCancel')}</button>`;
+  updIdr();
+  go('edit');
+}
+function updIdr(){
+  const usd=Number(document.getElementById('e-usd')?.value)||0;
+  const el=document.getElementById('e-idr');
+  if(el) el.value='Rp '+Math.round(usd*config.rate).toLocaleString('id-ID');
+}
+async function saveService(){
+  const icon=document.getElementById('e-icon').value.trim();
+  const usd=Number(document.getElementById('e-usd').value);
+  const hrs=document.getElementById('e-hrs').value.trim()||'1–2';
+  const catv=document.getElementById('e-cat').value;
+  const nen=document.getElementById('e-nen').value.trim();
+  const den=document.getElementById('e-den').value.trim();
+  const nid=document.getElementById('e-nid').value.trim();
+  const did=document.getElementById('e-did').value.trim();
+  if(!icon||isNaN(usd)||usd<0||!nen||!nid){alert(t('needFields'));return;}
+  const data={icon,usd,hrs,cat:catv,tr:{en:[nen,den||nen],id:[nid,did||nid]}};
+  if(editingKey){
+    const i=config.services.findIndex(x=>x.key===editingKey);
+    if(i>-1) config.services[i]={...config.services[i],...data};
+  }else{
+    data.key='svc'+Date.now().toString(36);
+    config.services.push(data);
+  }
+  await saveConfig();
+  renderAll();renderAdmin();showToast(t('saved'));
+  go('admin');
+}
+
+/* ================= TOGGLES ================= */
+document.getElementById('langToggle').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  lang=b.dataset.lang;
+  document.querySelectorAll('#langToggle button').forEach(x=>x.classList.toggle('on',x===b));
+  renderAll();
+  if(document.getElementById('scr-edit').classList.contains('active')) openEditor(editingKey);
+});
+document.getElementById('curToggle').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cur=b.dataset.cur;
+  document.querySelectorAll('#curToggle button').forEach(x=>x.classList.toggle('on',x===b));
+  renderAll();
+});
+
+renderAll();
+loadConfig();
+</script>
+</body>
+</html>
